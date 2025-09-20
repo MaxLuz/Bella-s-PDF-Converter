@@ -21,9 +21,12 @@ class PDFToPPTXGUI:
     
     def __init__(self, root):
         self.root = root
-        self.root.title("PDF to PowerPoint Converter")
+        self.root.title("🌸 Bella's PDF to PowerPoint Converter")
         self.root.geometry("800x600")
         self.root.minsize(600, 400)
+        
+        # Set default background
+        self.root.configure(bg='#f0f0f0')  # Light gray background
         
         # Variables
         self.pdf_files = []
@@ -32,12 +35,36 @@ class PDFToPPTXGUI:
         self.is_processing = False
         self.progress_queue = queue.Queue()
         
+        # Setup custom styles
+        self.setup_styles()
+        
         # Setup GUI
         self.setup_gui()
         self.setup_drag_drop()
         
         # Start progress monitoring
         self.monitor_progress()
+    
+    def setup_styles(self):
+        """Setup custom styles for the GUI."""
+        style = ttk.Style()
+        
+        # Configure blue progress bar
+        style.configure('Blue.Horizontal.TProgressbar', 
+                       background='#4169E1',  # Royal blue
+                       troughcolor='#E6E6FA',  # Lavender
+                       borderwidth=0,
+                       lightcolor='#4169E1',
+                       darkcolor='#4169E1')
+        
+        # Configure accent button (convert button)
+        style.configure('Accent.TButton',
+                       background='#4169E1',  # Royal blue
+                       foreground='white',
+                       font=('Arial', 10, 'bold'))
+        
+        style.map('Accent.TButton',
+                 background=[('active', '#0000CD')])  # Medium blue on hover
     
     def setup_gui(self):
         """Setup the main GUI layout."""
@@ -51,13 +78,13 @@ class PDFToPPTXGUI:
         main_frame.columnconfigure(1, weight=1)
         main_frame.rowconfigure(2, weight=1)
         
-        # Title
-        title_label = ttk.Label(main_frame, text="PDF to PowerPoint Converter", 
-                               font=("Arial", 16, "bold"))
+        # Title with flower emoji
+        title_label = ttk.Label(main_frame, text="🌸 Bella's PDF to PowerPoint Converter 🌸", 
+                               font=("Arial", 18, "bold"))
         title_label.grid(row=0, column=0, columnspan=3, pady=(0, 20))
         
         # Settings frame
-        settings_frame = ttk.LabelFrame(main_frame, text="Settings", padding="10")
+        settings_frame = ttk.LabelFrame(main_frame, text="⚙️ Settings", padding="10")
         settings_frame.grid(row=1, column=0, columnspan=3, sticky=(tk.W, tk.E), pady=(0, 10))
         settings_frame.columnconfigure(1, weight=1)
         
@@ -65,7 +92,7 @@ class PDFToPPTXGUI:
         ttk.Label(settings_frame, text="Output Folder:").grid(row=0, column=0, sticky=tk.W, padx=(0, 10))
         self.output_entry = ttk.Entry(settings_frame, textvariable=self.output_folder, width=40)
         self.output_entry.grid(row=0, column=1, sticky=(tk.W, tk.E), padx=(0, 10))
-        ttk.Button(settings_frame, text="Browse", command=self.browse_output_folder).grid(row=0, column=2)
+        ttk.Button(settings_frame, text="📁 Browse", command=self.browse_output_folder).grid(row=0, column=2)
         
         # DPI setting
         ttk.Label(settings_frame, text="Image Quality (DPI):").grid(row=1, column=0, sticky=tk.W, padx=(0, 10), pady=(10, 0))
@@ -83,7 +110,7 @@ class PDFToPPTXGUI:
         self.dpi_scale.configure(command=self.update_dpi_label)
         
         # File list frame
-        files_frame = ttk.LabelFrame(main_frame, text="PDF Files", padding="10")
+        files_frame = ttk.LabelFrame(main_frame, text="📄 PDF Files", padding="10")
         files_frame.grid(row=2, column=0, columnspan=3, sticky=(tk.W, tk.E, tk.N, tk.S), pady=(0, 10))
         files_frame.columnconfigure(0, weight=1)
         files_frame.rowconfigure(1, weight=1)
@@ -93,9 +120,9 @@ class PDFToPPTXGUI:
         buttons_frame.grid(row=0, column=0, sticky=(tk.W, tk.E), pady=(0, 10))
         buttons_frame.columnconfigure(1, weight=1)
         
-        ttk.Button(buttons_frame, text="Add PDF Files", command=self.add_pdf_files).grid(row=0, column=0, padx=(0, 10))
-        ttk.Button(buttons_frame, text="Add PDF Folder", command=self.add_pdf_folder).grid(row=0, column=1, padx=(0, 10))
-        ttk.Button(buttons_frame, text="Clear All", command=self.clear_files).grid(row=0, column=2)
+        ttk.Button(buttons_frame, text="📁 Add PDF Files", command=self.add_pdf_files).grid(row=0, column=0, padx=(0, 10))
+        ttk.Button(buttons_frame, text="📂 Add PDF Folder", command=self.add_pdf_folder).grid(row=0, column=1, padx=(0, 10))
+        ttk.Button(buttons_frame, text="🗑️ Clear All", command=self.clear_files).grid(row=0, column=2)
         
         # File list
         self.file_listbox = tk.Listbox(files_frame, height=8, selectmode=tk.EXTENDED)
@@ -110,14 +137,14 @@ class PDFToPPTXGUI:
         self.setup_context_menu()
         
         # Progress frame
-        progress_frame = ttk.LabelFrame(main_frame, text="Progress", padding="10")
+        progress_frame = ttk.LabelFrame(main_frame, text="📊 Progress", padding="10")
         progress_frame.grid(row=3, column=0, columnspan=3, sticky=(tk.W, tk.E), pady=(0, 10))
         progress_frame.columnconfigure(0, weight=1)
         
-        # Progress bar
+        # Progress bar with blue styling
         self.progress_var = tk.DoubleVar()
         self.progress_bar = ttk.Progressbar(progress_frame, variable=self.progress_var, 
-                                          maximum=100, length=400)
+                                          maximum=100, length=400, style='Blue.Horizontal.TProgressbar')
         self.progress_bar.grid(row=0, column=0, sticky=(tk.W, tk.E), pady=(0, 10))
         
         # Progress label
@@ -132,15 +159,15 @@ class PDFToPPTXGUI:
         buttons_frame2 = ttk.Frame(main_frame)
         buttons_frame2.grid(row=4, column=0, columnspan=3, pady=(10, 0))
         
-        self.convert_button = ttk.Button(buttons_frame2, text="Convert to PowerPoint", 
+        self.convert_button = ttk.Button(buttons_frame2, text="🚀 Convert to PowerPoint", 
                                        command=self.start_conversion, style="Accent.TButton")
         self.convert_button.grid(row=0, column=0, padx=(0, 10))
         
-        self.stop_button = ttk.Button(buttons_frame2, text="Stop", command=self.stop_conversion, 
+        self.stop_button = ttk.Button(buttons_frame2, text="⏹️ Stop", command=self.stop_conversion, 
                                     state=tk.DISABLED)
         self.stop_button.grid(row=0, column=1)
         
-        ttk.Button(buttons_frame2, text="Exit", command=self.root.quit).grid(row=0, column=2)
+        ttk.Button(buttons_frame2, text="❌ Exit", command=self.root.quit).grid(row=0, column=2)
     
     def setup_drag_drop(self):
         """Setup drag and drop functionality."""
@@ -306,21 +333,32 @@ class PDFToPPTXGUI:
                 if not self.is_processing:
                     break
                 
-                # Update progress
-                progress = (i / total_files) * 100
-                self.progress_queue.put(("progress", progress, f"Converting {os.path.basename(pdf_path)}..."))
+                # Update progress - start of file
+                file_progress = (i / total_files) * 100
+                self.progress_queue.put(("progress", file_progress, f"Starting conversion of {os.path.basename(pdf_path)}..."))
                 
                 try:
-                    # Convert single PDF
+                    # Convert single PDF with progress updates
+                    self.progress_queue.put(("progress", file_progress + 5, f"Converting PDF to images: {os.path.basename(pdf_path)}..."))
+                    time.sleep(0.1)  # Small delay to make progress visible
                     images = converter.convert_pdf_to_images(Path(pdf_path))
+                    
+                    self.progress_queue.put(("progress", file_progress + 15, f"Creating PowerPoint: {os.path.basename(pdf_path)}..."))
+                    time.sleep(0.1)  # Small delay to make progress visible
                     output_filename = Path(pdf_path).stem + ".pptx"
                     output_path = output_dir / output_filename
                     converter.create_powerpoint(images, output_path)
                     
                     successful_conversions += 1
+                    # Update progress - file completed
+                    file_complete_progress = ((i + 1) / total_files) * 100
+                    self.progress_queue.put(("progress", file_complete_progress, f"Completed: {os.path.basename(pdf_path)}"))
                     self.progress_queue.put(("log", f"✓ Successfully converted: {os.path.basename(pdf_path)}"))
                     
                 except Exception as e:
+                    # Update progress even on error
+                    file_error_progress = ((i + 1) / total_files) * 100
+                    self.progress_queue.put(("progress", file_error_progress, f"Error in: {os.path.basename(pdf_path)}"))
                     self.progress_queue.put(("log", f"✗ Failed to convert {os.path.basename(pdf_path)}: {str(e)}"))
             
             # Final progress update
@@ -341,19 +379,35 @@ class PDFToPPTXGUI:
                 
                 if message_type == "progress":
                     progress, text = args
-                    self.progress_var.set(progress)
-                    self.progress_label.config(text=text)
+                    # Smooth progress bar animation
+                    current_progress = self.progress_var.get()
+                    if progress > current_progress:
+                        # Animate progress bar smoothly
+                        for step in range(int(current_progress), int(progress) + 1, 2):
+                            self.progress_var.set(step)
+                            self.progress_label.config(text=text)
+                            self.root.update_idletasks()
+                            time.sleep(0.01)  # Small delay for smooth animation
+                    else:
+                        self.progress_var.set(progress)
+                        self.progress_label.config(text=text)
+                    # Force GUI update
+                    self.root.update_idletasks()
                 
                 elif message_type == "log":
                     log_message = args[0]
                     self.log_text.insert(tk.END, log_message + "\n")
                     self.log_text.see(tk.END)
+                    # Force GUI update
+                    self.root.update_idletasks()
                 
                 elif message_type == "complete":
                     successful, total = args
                     self.is_processing = False
                     self.convert_button.config(state=tk.NORMAL)
                     self.stop_button.config(state=tk.DISABLED)
+                    self.progress_var.set(100)
+                    self.progress_label.config(text=f"Complete! {successful}/{total} files converted")
                     
                     messagebox.showinfo("Conversion Complete", 
                                       f"Successfully converted {successful} out of {total} files!")
@@ -368,15 +422,15 @@ class PDFToPPTXGUI:
         except queue.Empty:
             pass
         
-        # Schedule next check
-        self.root.after(100, self.monitor_progress)
+        # Schedule next check - more frequent updates
+        self.root.after(50, self.monitor_progress)
 
 
 def main():
     """Main function to run the GUI application."""
     root = tk.Tk()
     
-    # Set style
+    # Set style and theme
     style = ttk.Style()
     style.theme_use('clam')
     

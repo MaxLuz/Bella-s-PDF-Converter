@@ -1,6 +1,6 @@
-# PDF to PowerPoint Converter
+# 🌸 Bella's PDF to PowerPoint Converter
 
-A Python tool that converts PDF files to PowerPoint presentations, where each PDF page becomes a slide with the page image as the background.
+A beautiful Python tool that converts PDF files to PowerPoint presentations, where each PDF page becomes a slide with the page image as the background. Designed with love and a pink theme! 💕
 
 ## Features
 
